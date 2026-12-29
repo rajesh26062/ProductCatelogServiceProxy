@@ -1,79 +1,64 @@
 package com.example.ProductCatelogServiceProxy.Controllers;
-import com.example.ProductCatelogServiceProxy.Clients.FakeStore.Dtos.FakeStoreProductDto;
-import com.example.ProductCatelogServiceProxy.DTO.ProductDTO;
-import com.example.ProductCatelogServiceProxy.Models.Category;
+
+import com.example.ProductCatelogServiceProxy.DTO.ProductCreateRequest;
+import com.example.ProductCatelogServiceProxy.DTO.ProductPatchRequest;
+import com.example.ProductCatelogServiceProxy.DTO.ProductResponse;
+import com.example.ProductCatelogServiceProxy.DTO.RatingDTO;
 import com.example.ProductCatelogServiceProxy.Models.Product;
 import com.example.ProductCatelogServiceProxy.Srevices.iProductService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/products")
+@Validated
 public class ProductController {
-
-//    @GetMapping("{id}")
-//    public ResponseEntity<Product> getProduct(@PathVariable("id") Long productId) {
-//        try {
-//          if (productId < 1 ){
-//              throw new IllegalArgumentException("Kuch tho phata he");}
-//            MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
-//            headers.add("called by somaone", "pagal ho kya tum");
-//            Product product = productService.GetProductById(productId);
-//            return new ResponseEntity<>(product, headers, HttpStatus.OK);
-//        }
-//        catch (Exception exception) {
-//            throw exception;
-//        }
-//    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-private ResponseEntity<String> handleException(IllegalArgumentException exception) {
-        return ResponseEntity.badRequest().body(exception.getMessage());
-    }
-
-    iProductService productService;
+    private final iProductService productService;
 
     public ProductController(iProductService productService) {
         this.productService = productService;
     }
 
-    @GetMapping("")
-    public List<Product> getAllProducts() {
-        return productService.GetAllProduct();
+    @GetMapping
+    public List<ProductResponse> getAllProducts() {
+        return productService.getAllProducts().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Product getProductById(@PathVariable("id") Long productId) {
-        return productService.GetProductById(productId);
+    public ProductResponse getProductById(@PathVariable @Positive Long id) {
+        return toResponse(productService.getProductById(id));
     }
 
-    @PostMapping("")
-    public Product addProduct(@RequestBody ProductDTO productDto) {
-        Product product = getProductFromProductDTO(productDto);
-        return productService.AddProduct(product);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponse addProduct(@Valid @RequestBody ProductCreateRequest request) {
+        return toResponse(productService.addProduct(request));
     }
 
-    @PatchMapping("{id}")
-    public Product updateProduct(@PathVariable Long id ,@RequestBody ProductDTO productDto) {
-        Product product = getProductFromProductDTO(productDto);
-        return productService.UpdateProduct(id, product);
-    }
-    private Product getProductFromProductDTO(ProductDTO productDto){
-        Product product = new Product();
-        product.setId(productDto.getId());
-        product.setDescription(productDto.getDescription());
-        product.setTitle(productDto.getTitle());
-        product.setImageUrl(productDto.getImageUrl());
-        product.setPrice(productDto.getPrice());
-        Category category = new Category();
-        category.setName(productDto.getCategory());
-        product.setCategory(category);
-        return product;
+    @PatchMapping("/{id}")
+    public ProductResponse updateProduct(@PathVariable @Positive Long id,
+                                         @Valid @RequestBody ProductPatchRequest request) {
+        if (request.title() == null && request.description() == null && request.price() == null
+                && request.imageUrl() == null && request.category() == null) {
+            throw new IllegalArgumentException("At least one product field is required for patch");
+        }
+        return toResponse(productService.updateProduct(id, request));
     }
 
+    private ProductResponse toResponse(Product product) {
+        return new ProductResponse(
+                product.getId(),
+                product.getTitle(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getImageUrl(),
+                product.getCategory() == null ? null : product.getCategory().getName(),
+                product.getRating() == null ? null : new RatingDTO(
+                        product.getRating().rate(), product.getRating().count()));
+    }
 }

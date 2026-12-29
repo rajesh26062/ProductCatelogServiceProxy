@@ -1,5 +1,13 @@
 HELP.md
 target/
+.runtime/
+.local-tools/
+*.log
+/.env
+/.env.*
+/src/main/resources/application-local.properties
+*.mv.db
+*.trace.db
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
