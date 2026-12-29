@@ -1,17 +1,17 @@
 package com.example.ProductCatelogServiceProxy.Srevices;
 
-import com.example.ProductCatelogServiceProxy.DTO.ProductDTO;
+import com.example.ProductCatelogServiceProxy.DTO.ProductCreateRequest;
+import com.example.ProductCatelogServiceProxy.DTO.ProductPatchRequest;
 import com.example.ProductCatelogServiceProxy.Models.Product;
 
 import java.util.List;
 
 public interface iProductService {
-    List<Product> GetAllProduct();
+    List<Product> getAllProducts();
 
-    Product GetProductById(Long productId);
+    Product getProductById(Long productId);
 
-    Product AddProduct(Product product);
+    Product addProduct(ProductCreateRequest request);
 
-    Product UpdateProduct(Long id,Product product);
-
+    Product updateProduct(Long id, ProductPatchRequest request);
 }

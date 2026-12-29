@@ -1,103 +1,79 @@
 package com.example.ProductCatelogServiceProxy.Srevices;
+
 import com.example.ProductCatelogServiceProxy.Clients.FakeStore.Client.FakeStoreApiClient;
 import com.example.ProductCatelogServiceProxy.Clients.FakeStore.Dtos.FakeStoreProductDto;
-import com.example.ProductCatelogServiceProxy.DTO.ProductDTO;
+import com.example.ProductCatelogServiceProxy.Clients.FakeStore.Dtos.FakeStoreRatingDto;
+import com.example.ProductCatelogServiceProxy.DTO.ProductCreateRequest;
+import com.example.ProductCatelogServiceProxy.DTO.ProductPatchRequest;
+import com.example.ProductCatelogServiceProxy.DTO.RatingDTO;
 import com.example.ProductCatelogServiceProxy.Models.Category;
 import com.example.ProductCatelogServiceProxy.Models.Product;
-import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.lang.Nullable;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.client.RequestCallback;
-import org.springframework.web.client.ResponseExtractor;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class FakeStoreProductService implements iProductService {
+    private final FakeStoreApiClient fakeStoreApiClient;
 
-    private RestTemplateBuilder restTemplateBuilder;
-    private FakeStoreApiClient fakeStoreApiClient;
-    public FakeStoreProductService(RestTemplateBuilder restTemplateBuilder, FakeStoreApiClient fakeStoreApiClient){
-        this.restTemplateBuilder = restTemplateBuilder;
+    public FakeStoreProductService(FakeStoreApiClient fakeStoreApiClient) {
         this.fakeStoreApiClient = fakeStoreApiClient;
     }
 
     @Override
-    public List<Product> GetAllProduct() {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        FakeStoreProductDto[] fakeStoreProductDtos =  restTemplate.getForEntity("https://fakestoreapi.com/products",  FakeStoreProductDto[].class).getBody();
-        List<Product> products = new ArrayList<>();
-        for (FakeStoreProductDto fakeStoreProductDto : fakeStoreProductDtos) {
-            products.add(getProductFromProductDTO(fakeStoreProductDto));
-        }
-        return products;
-    }
-
-//    @Override
-//    public Product GetProductById(@PathVariable Long productId) {
-//        RestTemplate restTemplate = restTemplateBuilder.build();
-//        FakeStoreProductDto fakeStoreProductDto =  restTemplate.getForEntity("https://fakestoreapi.com/products/{id}", FakeStoreProductDto.class,productId).getBody();
-//        return getProductFromProductDTO(fakeStoreProductDto);
-//    }
-   @Override
-    public Product GetProductById(Long productId) {
-        return getProductFromProductDTO(fakeStoreApiClient.GetProductById(productId));
-    }
-
-//    @Override
-//    public Product AddProduct(Product product) {
-//        RestTemplate restTemplate = restTemplateBuilder.build();
-//        ResponseEntity<FakeStoreProductDto> fakeStoreProductDtoResponseEntity =  restTemplate.postForEntity("https://fakestoreapi.com/products", product, FakeStoreProductDto.class);
-//        return getProductFromProductDTO(fakeStoreProductDtoResponseEntity.getBody());
-//    }
-    @Override
-    public Product AddProduct(Product product) {
-        FakeStoreProductDto fakeStoreProductDto = getFakeStoreProductDtoFromProduct(product);
-        FakeStoreProductDto responsefakeStoreProductDto = fakeStoreApiClient.AddProduct(fakeStoreProductDto);
-        return getProductFromProductDTO(responsefakeStoreProductDto);
+    public List<Product> getAllProducts() {
+        return fakeStoreApiClient.getAllProducts().stream().map(this::toProduct).toList();
     }
 
     @Override
-    public Product UpdateProduct(Long id ,Product product) {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        //FakeStoreProductDto fakeStoreProductDto = restTemplate.patchForObject("https://fakestoreapi.com/products/{id}", product, FakeStoreProductDto.class,id);
-        ResponseEntity<FakeStoreProductDto> fakeStoreProductDtoResponseEntity = requestForEntity(HttpMethod.PATCH,"https://fakestoreapi.com/products/{id}",product,FakeStoreProductDto.class,id);
-        return getProductFromProductDTO(fakeStoreProductDtoResponseEntity.getBody());
+    public Product getProductById(Long productId) {
+        return toProduct(fakeStoreApiClient.getProductById(productId));
     }
 
-    public <T> ResponseEntity<T> requestForEntity(HttpMethod httpMethod,String url, @Nullable Object request, Class<T> responseType, Object... uriVariables) throws RestClientException {
-        RestTemplate restTemplate = this.restTemplateBuilder.build();
-        RequestCallback requestCallback = restTemplate.httpEntityCallback(request, responseType);
-        ResponseExtractor<ResponseEntity<T>> responseExtractor = restTemplate.responseEntityExtractor(responseType);
-        return restTemplate.execute(url, httpMethod, requestCallback, responseExtractor, uriVariables);
+    @Override
+    public Product addProduct(ProductCreateRequest request) {
+        return toProduct(fakeStoreApiClient.addProduct(toFakeStoreProduct(request)));
     }
 
-    private Product getProductFromProductDTO(FakeStoreProductDto productDto){
+    @Override
+    public Product updateProduct(Long id, ProductPatchRequest request) {
+        return toProduct(fakeStoreApiClient.updateProduct(id, toFakeStoreProduct(request)));
+    }
+
+    private Product toProduct(FakeStoreProductDto source) {
         Product product = new Product();
-        product.setId(productDto.getId());
-        product.setDescription(productDto.getDescription());
-        product.setTitle(productDto.getTitle());
-        product.setImageUrl(productDto.getImageUrl());
-        product.setPrice(productDto.getPrice());
-        Category category = new Category();
-        category.setName(productDto.getCategory());
-        product.setCategory(category);
+        product.setId(source.getId());
+        product.setTitle(source.getTitle());
+        product.setDescription(source.getDescription());
+        product.setPrice(source.getPrice());
+        product.setImageUrl(source.getImageUrl());
+        if (source.getCategory() != null) {
+            Category category = new Category();
+            category.setName(source.getCategory());
+            product.setCategory(category);
+        }
+        FakeStoreRatingDto rating = source.getRating();
+        if (rating != null) {
+            product.setRating(new RatingDTO(rating.getRate(), rating.getCount()));
+        }
         return product;
     }
 
-    private FakeStoreProductDto getFakeStoreProductDtoFromProduct(Product product){
-        FakeStoreProductDto fakeStoreProductDto = new FakeStoreProductDto();
-        fakeStoreProductDto.setId(product.getId());
-        fakeStoreProductDto.setDescription(product.getDescription());
-        fakeStoreProductDto.setTitle(product.getTitle());
-        fakeStoreProductDto.setImageUrl(product.getImageUrl());
-        fakeStoreProductDto.setPrice(product.getPrice());
-        fakeStoreProductDto.setCategory(product.getCategory().getName());
-        return fakeStoreProductDto;
+    private FakeStoreProductDto toFakeStoreProduct(ProductCreateRequest request) {
+        FakeStoreProductDto product = new FakeStoreProductDto();
+        product.setTitle(request.title());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setImageUrl(request.imageUrl());
+        product.setCategory(request.category());
+        return product;
+    }
+
+    private FakeStoreProductDto toFakeStoreProduct(ProductPatchRequest request) {
+        FakeStoreProductDto product = new FakeStoreProductDto();
+        product.setTitle(request.title());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setImageUrl(request.imageUrl());
+        product.setCategory(request.category());
+        return product;
     }
 }

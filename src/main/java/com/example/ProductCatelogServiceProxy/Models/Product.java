@@ -6,6 +6,8 @@ import lombok.Setter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Transient;
+import com.example.ProductCatelogServiceProxy.DTO.RatingDTO;
 
 @Getter
 @Setter
@@ -13,8 +15,11 @@ import jakarta.persistence.ManyToOne;
 public class Product extends BaseModel {
     private String title;
     private String description;
-    private double price;
+    private Double price;
     private String imageUrl;
+
+    @Transient
+    private RatingDTO rating;
 
     @ManyToOne(cascade = CascadeType.ALL)
     private Category category;
