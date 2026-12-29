@@ -19,6 +19,17 @@ The project's own source is licensed under [MIT](LICENSE). Third-party dependenc
 - Maven Wrapper 3.9.6
 - JUnit 5, Spring Boot Test, MockMvc and `MockRestServiceServer`
 
+## Project structure
+
+- `src/main/java/.../Controllers/` — product HTTP endpoints and response mapping.
+- `src/main/java/.../Srevices/` — storage and FakeStore implementations of the product service interface (existing package spelling retained).
+- `src/main/java/.../Clients/` — FakeStore HTTP client and provider DTOs.
+- `src/main/java/.../Repositories/` and `Models/` — JPA persistence and domain model.
+- `src/main/resources/` — default, demo H2, and optional MySQL configuration.
+- `src/test/` — controller, service, client, and integration tests.
+- `docs/` — architecture, test plan, API evidence, verification, and license review.
+- `.github/workflows/ci.yml` — Java 17 Maven test and package workflow.
+
 ## Architecture
 
 ```text
@@ -32,7 +43,7 @@ The selected mode is controlled by `CATALOG_SERVICE_MODE`, and exactly one imple
 
 ## Local setup
 
-Prerequisite: Java 17. The default `demo` profile uses a file-backed H2 database under ignored `.runtime/`; `create-drop` resets its schema when the application stops. The project-local verification on macOS Apple Silicon used Temurin 17.0.21.1+2 under ignored `.local-tools/`.
+Prerequisite: Java 17. The default `demo` profile uses a file-backed H2 database under ignored `.runtime/`; `create-drop` resets its schema when the application stops. See [`.env.example`](.env.example) for environment-variable placeholders; export the values you need before starting the app.
 
 ```bash
 ./mvnw test
@@ -101,7 +112,7 @@ FakeStore create/update calls are provider-side simulated writes. They are not l
 
 Final local `clean package` result: **15 unique tests passed, 0 failures, 0 errors, 0 skipped**. This includes both mode selections, H2 persistence through HTTP, validation, external mapping, simulated writes, sparse PATCH, and mocked downstream failures/timeouts. A separate AI-assisted loopback HTTP run passed **19/19 status checks** against the packaged JAR, synthetic H2, and a local FakeStore stub. Exact sanitized requests/responses are in [docs/API_CHECK_RESULTS.json](docs/API_CHECK_RESULTS.json). No live provider or MySQL was used.
 
-Hosted CI has not run for these uncommitted changes. The local evidence and environment are recorded in [docs/LOCAL_VERIFICATION_REPORT.md](docs/LOCAL_VERIFICATION_REPORT.md).
+The [merged master CI run](https://github.com/rajesh26062/ProductCatelogServiceProxy/actions/runs/52542374042) passed 15 tests and the package build. The local evidence and environment are recorded in [docs/LOCAL_VERIFICATION_REPORT.md](docs/LOCAL_VERIFICATION_REPORT.md).
 
 ## Known limitations
 
