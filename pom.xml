@@ -10,11 +10,11 @@
 		<version>3.3.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>io.github.rajesh26062</groupId>
 	<artifactId>ProductCatelogServiceProxy</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>ProductCatelogServiceProxy</name>
-	<description>Demo project for Spring Boot</description>
+	<description>Product catalog REST API with selectable JPA storage and FakeStore proxy modes</description>
 	<licenses>
 		<license>
 			<name>MIT License</name>
