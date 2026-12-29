@@ -1,0 +1,350 @@
+[
+  {
+    "mode": "storage",
+    "case": "empty list",
+    "request": "GET /products",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [],
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "invalid id",
+    "request": "GET /products/0",
+    "body": null,
+    "expected_status": 400,
+    "actual_status": 400,
+    "response": {
+      "timestamp": "2026-12-29T13:26:02.120067Z",
+      "status": 400,
+      "error": "Bad Request",
+      "message": "Request contains an invalid value",
+      "path": "/products/0"
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "missing id",
+    "request": "GET /products/999999",
+    "body": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "timestamp": "2026-12-29T13:26:02.128026Z",
+      "status": 404,
+      "error": "Not Found",
+      "message": "Product 999999 was not found",
+      "path": "/products/999999"
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "invalid create",
+    "request": "POST /products",
+    "body": {},
+    "expected_status": 400,
+    "actual_status": 400,
+    "response": {
+      "timestamp": "2026-12-29T13:26:02.150542Z",
+      "status": 400,
+      "error": "Bad Request",
+      "message": "category: category is required, title: title is required, description: description is required, price: price is required, imageUrl: imageUrl is required",
+      "path": "/products"
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "create",
+    "request": "POST /products",
+    "body": {
+      "title": "Synthetic",
+      "description": "Local demo",
+      "price": 12.5,
+      "imageUrl": "https://example.test/a.png",
+      "category": "demo"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "id": 1,
+      "title": "Synthetic",
+      "description": "Local demo",
+      "price": 12.5,
+      "imageUrl": "https://example.test/a.png",
+      "category": "demo",
+      "rating": null
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "read persisted",
+    "request": "GET /products/1",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "id": 1,
+      "title": "Synthetic",
+      "description": "Local demo",
+      "price": 12.5,
+      "imageUrl": "https://example.test/a.png",
+      "category": "demo",
+      "rating": null
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "patch",
+    "request": "PATCH /products/1",
+    "body": {
+      "price": 0
+    },
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "id": 1,
+      "title": "Synthetic",
+      "description": "Local demo",
+      "price": 0.0,
+      "imageUrl": "https://example.test/a.png",
+      "category": "demo",
+      "rating": null
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "read updated",
+    "request": "GET /products/1",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "id": 1,
+      "title": "Synthetic",
+      "description": "Local demo",
+      "price": 0.0,
+      "imageUrl": "https://example.test/a.png",
+      "category": "demo",
+      "rating": null
+    },
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "list persisted",
+    "request": "GET /products",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "id": 1,
+        "title": "Synthetic",
+        "description": "Local demo",
+        "price": 0.0,
+        "imageUrl": "https://example.test/a.png",
+        "category": "demo",
+        "rating": null
+      }
+    ],
+    "pass": true
+  },
+  {
+    "mode": "storage",
+    "case": "empty patch",
+    "request": "PATCH /products/1",
+    "body": {},
+    "expected_status": 400,
+    "actual_status": 400,
+    "response": {
+      "timestamp": "2026-12-29T13:26:02.188687Z",
+      "status": 400,
+      "error": "Bad Request",
+      "message": "Request contains an invalid value",
+      "path": "/products/1"
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "mapped list",
+    "request": "GET /products",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "id": 7,
+        "title": "Mock item",
+        "description": "Synthetic",
+        "price": 3.5,
+        "imageUrl": "https://example.test/item.png",
+        "category": "demo",
+        "rating": {
+          "rate": 4.5,
+          "count": 9
+        }
+      }
+    ],
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "mapped detail",
+    "request": "GET /products/7",
+    "body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "id": 7,
+      "title": "Mock item",
+      "description": "Synthetic",
+      "price": 3.5,
+      "imageUrl": "https://example.test/item.png",
+      "category": "demo",
+      "rating": {
+        "rate": 4.5,
+        "count": 9
+      }
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "simulated create",
+    "request": "POST /products",
+    "body": {
+      "title": "Mock item",
+      "description": "Synthetic",
+      "price": 3.5,
+      "imageUrl": "https://example.test/item.png",
+      "category": "demo"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "id": 8,
+      "title": "Mock item",
+      "description": "Synthetic",
+      "price": 3.5,
+      "imageUrl": "https://example.test/item.png",
+      "category": "demo",
+      "rating": {
+        "rate": 4.5,
+        "count": 9
+      }
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "simulated patch",
+    "request": "PATCH /products/7",
+    "body": {
+      "price": 4
+    },
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "id": 7,
+      "title": "Mock item",
+      "description": "Synthetic",
+      "price": 4.0,
+      "imageUrl": "https://example.test/item.png",
+      "category": "demo",
+      "rating": {
+        "rate": 4.5,
+        "count": 9
+      }
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "upstream 500",
+    "request": "GET /products/91",
+    "body": null,
+    "expected_status": 502,
+    "actual_status": 502,
+    "response": {
+      "timestamp": "2026-12-29T13:26:04.661018Z",
+      "status": 502,
+      "error": "Bad Gateway",
+      "message": "Catalog provider is currently unavailable",
+      "path": "/products/91"
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "upstream malformed",
+    "request": "GET /products/92",
+    "body": null,
+    "expected_status": 502,
+    "actual_status": 502,
+    "response": {
+      "timestamp": "2026-12-29T13:26:04.662988Z",
+      "status": 502,
+      "error": "Bad Gateway",
+      "message": "Catalog provider is currently unavailable",
+      "path": "/products/92"
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "upstream empty",
+    "request": "GET /products/93",
+    "body": null,
+    "expected_status": 502,
+    "actual_status": 502,
+    "response": {
+      "timestamp": "2026-12-29T13:26:04.664514Z",
+      "status": 502,
+      "error": "Bad Gateway",
+      "message": "Catalog provider is currently unavailable",
+      "path": "/products/93"
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "upstream timeout",
+    "request": "GET /products/94",
+    "body": null,
+    "expected_status": 502,
+    "actual_status": 502,
+    "response": {
+      "timestamp": "2026-12-29T13:26:04.868109Z",
+      "status": 502,
+      "error": "Bad Gateway",
+      "message": "Catalog provider is currently unavailable",
+      "path": "/products/94"
+    },
+    "pass": true
+  },
+  {
+    "mode": "fakestore",
+    "case": "invalid id",
+    "request": "GET /products/0",
+    "body": null,
+    "expected_status": 400,
+    "actual_status": 400,
+    "response": {
+      "timestamp": "2026-12-29T13:26:04.871052Z",
+      "status": 400,
+      "error": "Bad Request",
+      "message": "Request contains an invalid value",
+      "path": "/products/0"
+    },
+    "pass": true
+  }
+]
